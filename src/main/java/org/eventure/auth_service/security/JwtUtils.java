@@ -24,18 +24,19 @@ public class JwtUtils {
     @Value("${jwt.refresh-expiration}")
     private long refreshExpiration;
 
-    public String generateToken(String email, Role role) {
-        return buildToken(email, role, expiration);
+    public String generateToken(String email, Role role, Long userId) {
+        return buildToken(email, role, userId, expiration);
     }
 
-    public String generateRefreshToken(String email, Role role) {
-        return buildToken(email, role, refreshExpiration);
+    public String generateRefreshToken(String email, Role role, Long userId) {
+        return buildToken(email, role, userId, refreshExpiration);
     }
 
-    private String buildToken(String email, Role role, long expirationTime) {
+    private String buildToken(String email, Role role, Long userId, long expirationTime) {
         return Jwts.builder()
                 .setSubject(email)
                 .claim("role", role.name())
+                .claim("id", userId)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
@@ -48,6 +49,10 @@ public class JwtUtils {
 
     public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    public Long extractUserId(String token) {
+        return extractClaim(token, claims -> claims.get("id", Long.class));
     }
 
     public boolean isTokenValid(String token, String email) {
