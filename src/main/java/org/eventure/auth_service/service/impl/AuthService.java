@@ -65,7 +65,7 @@ public class AuthService {
 
         authCredentialsRepository.save(credentials);
 
-        String accessToken = jwtUtils.generateToken(savedUser.getEmail(), savedUser.getRole());
+        String accessToken = jwtUtils.generateToken(savedUser.getEmail(), savedUser.getRole(), savedUser.getId());
         String refreshToken = generateAndSaveRefreshToken(savedUser, ipAddress, userAgent);
 
         //userRegistrationPublisher.publish(savedUser, request);
@@ -102,7 +102,7 @@ public class AuthService {
 
         refreshTokensRepository.deleteAllByUserId(user.getId());
 
-        String accessToken = jwtUtils.generateToken(user.getEmail(), user.getRole());
+        String accessToken = jwtUtils.generateToken(user.getEmail(), user.getRole(), user.getId());
         String refreshToken = generateAndSaveRefreshToken(user, ipAddress, userAgent);
 
 
@@ -141,7 +141,7 @@ public class AuthService {
             throw new InvalidTokenException("Invalid refresh token");
         }
 
-        String newAccessToken = jwtUtils.generateToken(user.getEmail(), user.getRole());
+        String newAccessToken = jwtUtils.generateToken(user.getEmail(), user.getRole(), user.getId());
         String newRefreshToken = generateAndSaveRefreshToken(user, ipAddress, userAgent);
 
         refreshTokensRepository.delete(storedToken);
@@ -176,7 +176,7 @@ public class AuthService {
 
 
     private String generateAndSaveRefreshToken(User user, String clientIp, String userAgent) {
-        String refreshToken = jwtUtils.generateRefreshToken(user.getEmail(), user.getRole());
+        String refreshToken = jwtUtils.generateRefreshToken(user.getEmail(), user.getRole(), user.getId());
 
         String tokenHash = TokenHashUtil.hashToken(refreshToken);
 

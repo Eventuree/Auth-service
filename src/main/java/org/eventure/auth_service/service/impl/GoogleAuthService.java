@@ -30,8 +30,8 @@ public class GoogleAuthService {
 
         User user = findOrCreateUser(payload);
 
-        String accessToken = jwtUtils.generateToken(user.getEmail(), user.getRole());
-        String refreshToken = jwtUtils.generateRefreshToken(user.getEmail(), user.getRole());
+        String accessToken = jwtUtils.generateToken(user.getEmail(), user.getRole(), user.getId());
+        String refreshToken = jwtUtils.generateRefreshToken(user.getEmail(), user.getRole(), user.getId());
 
         return new AuthResponse(
                 accessToken,
